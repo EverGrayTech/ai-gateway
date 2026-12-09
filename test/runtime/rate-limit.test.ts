@@ -3,6 +3,7 @@ import {
   ExternalRateLimiter,
   MemoryRateLimiterStore,
   NoopRateLimiter,
+  assertRateLimitAllowed,
   createRateLimitKey,
   createRequestContext,
   loadGatewayConfig,
@@ -141,5 +142,17 @@ describe('runtime rate-limit', () => {
         headers: {},
       }),
     ).rejects.toMatchObject({ code: 'upstream-provider-failed' });
+  });
+});
+
+describe('rate-limit rejection details', () => {
+  it('exposes retryAfterSeconds in the structured error details', () => {
+    expect(() => assertRateLimitAllowed(false, 12)).toThrow(
+      expect.objectContaining({ code: 'rate-limited', details: { retryAfterSeconds: 12 } }),
+    );
+    expect(() => assertRateLimitAllowed(false)).toThrow(
+      expect.objectContaining({ code: 'rate-limited', details: undefined }),
+    );
+    expect(() => assertRateLimitAllowed(true, 12)).not.toThrow();
   });
 });

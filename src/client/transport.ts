@@ -97,7 +97,15 @@ export const readErrorResponse = async (
   secrets: readonly (string | undefined)[],
   signal?: AbortSignal,
 ): Promise<AiGatewayError | AiGatewayNetworkError> => {
-  const text = await readBodyText(response, signal);
+  let text: string;
+  try {
+    text = await readBodyText(response, signal);
+  } catch (error) {
+    if (error instanceof AiGatewayNetworkError) {
+      return error;
+    }
+    throw error;
+  }
 
   let body: unknown;
   try {

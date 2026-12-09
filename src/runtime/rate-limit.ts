@@ -47,6 +47,8 @@ export const assertRateLimitAllowed = (allowed: boolean, retryAfterSeconds?: num
   if (!allowed) {
     throw rateLimitError(
       retryAfterSeconds ? `Retry after ${retryAfterSeconds} seconds` : 'Rate limit exceeded',
+      'rate-limited',
+      retryAfterSeconds ? { retryAfterSeconds } : undefined,
     );
   }
 };

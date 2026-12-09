@@ -66,9 +66,9 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 - [x] Implement streaming execution with cancellation.
 
 ### 4. Errors
-- [ ] Implement the typed client error and the mapping from gateway error responses.
-- [ ] Separate network/CORS failures from gateway errors.
-- [ ] Add redaction safeguards for credentials and tokens.
+- [x] Implement the typed client error and the mapping from gateway error responses.
+- [x] Separate network/CORS failures from gateway errors.
+- [x] Add redaction safeguards for credentials and tokens.
 
 ### 5. Tests
 - [ ] Unit tests with an injected `fetch` covering token lifecycle, both request formats, rejection of mixed intents, streaming parsing, cancellation, and error mapping.
