@@ -103,9 +103,7 @@ const getHeaderKeys = (headers: Headers): string[] => {
   return keys.sort();
 };
 
-const nodeHeadersToHeaders = (
-  headers: IncomingMessage['headers'],
-): Headers => {
+const nodeHeadersToHeaders = (headers: IncomingMessage['headers']): Headers => {
   const normalized = new Headers();
 
   for (const [key, value] of Object.entries(headers)) {
@@ -171,7 +169,9 @@ const toFetchRequest = async (
   diagnostics.normalizedPath = url.pathname;
   const method = nodeRequest.method || 'GET';
   const body =
-    method === 'GET' || method === 'HEAD' ? undefined : await readNodeRequestBody(nodeRequest, diagnostics);
+    method === 'GET' || method === 'HEAD'
+      ? undefined
+      : await readNodeRequestBody(nodeRequest, diagnostics);
   if (method === 'GET' || method === 'HEAD') {
     diagnostics.bodySource = 'none';
     diagnostics.bodyLength = 0;
@@ -188,7 +188,7 @@ const toFetchRequest = async (
 export default async function handleRequest(
   request: Request | IncomingMessage,
   response?: ServerResponse,
-): Promise<Response | void> {
+): Promise<Response | undefined> {
   const diagnostics = createDiagnosticContext();
 
   try {

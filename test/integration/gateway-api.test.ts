@@ -16,7 +16,9 @@ import {
   loadGatewayConfig,
 } from '../../src/index.js';
 
-const issueAuthToken = async (service: ReturnType<typeof createGatewayService>): Promise<string> => {
+const issueAuthToken = async (
+  service: ReturnType<typeof createGatewayService>,
+): Promise<string> => {
   const authResult = await service.handle({
     method: 'POST',
     path: '/auth',
@@ -209,7 +211,11 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(aiResult.response.body) as { provider: string; model: string; output: string };
+    const body = JSON.parse(aiResult.response.body) as {
+      provider: string;
+      model: string;
+      output: string;
+    };
     expect(body.provider).toBe('openrouter');
     expect(body.model).toBe('openai/gpt-4o-mini');
     expect(body.output).toBe('zero setup hosted output');
@@ -247,7 +253,11 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(aiResult.response.body) as { provider: string; model: string; output: string };
+    const body = JSON.parse(aiResult.response.body) as {
+      provider: string;
+      model: string;
+      output: string;
+    };
     expect(body.provider).toBe('openai');
     expect(body.model).toBe('gpt-4o-mini');
     expect(body.output).toBe('hello from byok');
@@ -290,7 +300,11 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(aiResult.response.body) as { provider: string; model: string; output: string };
+    const body = JSON.parse(aiResult.response.body) as {
+      provider: string;
+      model: string;
+      output: string;
+    };
     expect(body.provider).toBe('openrouter');
     expect(body.model).toBe('anthropic/claude-3.5-sonnet');
     expect(body.output).toBe('hello from openrouter byok passthrough');
@@ -340,7 +354,11 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(aiResult.response.body) as { provider: string; model: string; output: string };
+    const body = JSON.parse(aiResult.response.body) as {
+      provider: string;
+      model: string;
+      output: string;
+    };
     expect(body.provider).toBe('openrouter');
     expect(body.model).toBe('anthropic/claude-3.5-sonnet');
     expect(body.output).toBe('byok wins over bearer');
@@ -364,10 +382,16 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(result.response.body) as { code: string; details?: Record<string, unknown> };
+    const body = JSON.parse(result.response.body) as {
+      code: string;
+      details?: Record<string, unknown>;
+    };
     expect(result.response.status).toBe(400);
     expect(body.code).toBe('request-invalid');
-    expect(body.details).toMatchObject({ reason: 'model_invalid_for_provider', provider: 'openrouter' });
+    expect(body.details).toMatchObject({
+      reason: 'model_invalid_for_provider',
+      provider: 'openrouter',
+    });
   });
 
   it('rejects provider and model without provider credential as an invalid request shape', async () => {
@@ -388,7 +412,10 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(result.response.body) as { code: string; details?: Record<string, unknown> };
+    const body = JSON.parse(result.response.body) as {
+      code: string;
+      details?: Record<string, unknown>;
+    };
     expect(result.response.status).toBe(400);
     expect(body.code).toBe('request-invalid-shape');
     expect(body.details).toMatchObject({ reason: 'provider_model_require_credential' });
@@ -412,7 +439,10 @@ describe('integration gateway api', () => {
       throw new Error('expected response');
     }
 
-    const body = JSON.parse(result.response.body) as { code: string; details?: Record<string, unknown> };
+    const body = JSON.parse(result.response.body) as {
+      code: string;
+      details?: Record<string, unknown>;
+    };
     expect(result.response.status).toBe(400);
     expect(body.code).toBe('request-invalid-shape');
     expect(body.details).toMatchObject({ reason: 'credential_requires_provider_and_model' });
@@ -536,8 +566,7 @@ describe('integration gateway api', () => {
       method: 'POST',
       url: 'https://example.test/ai',
       headers: new Headers({ authorization: `Bearer ${authBody.token}` }),
-      text: async () =>
-        JSON.stringify({ input: 'hello', stream: true }),
+      text: async () => JSON.stringify({ input: 'hello', stream: true }),
     });
 
     expect(streamResponse.status).toBe(200);
@@ -579,11 +608,16 @@ describe('integration gateway api', () => {
     const response = await handler({
       method: 'POST',
       url: 'https://example.test/auth',
-      headers: new Headers({ origin: 'https://app.evergraytech.com', 'content-type': 'application/json' }),
+      headers: new Headers({
+        origin: 'https://app.evergraytech.com',
+        'content-type': 'application/json',
+      }),
       text: async () => JSON.stringify({ appId: 'app', clientId: 'client' }),
     });
 
-    expect(response.headers.get('access-control-allow-origin')).toBe('https://app.evergraytech.com');
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      'https://app.evergraytech.com',
+    );
   });
 
   it('supports wildcard subdomain cors matches without returning wildcard headers', async () => {
@@ -598,11 +632,16 @@ describe('integration gateway api', () => {
     const response = await handler({
       method: 'POST',
       url: 'https://example.test/auth',
-      headers: new Headers({ origin: 'https://dev.evergraytech.com', 'content-type': 'application/json' }),
+      headers: new Headers({
+        origin: 'https://dev.evergraytech.com',
+        'content-type': 'application/json',
+      }),
       text: async () => JSON.stringify({ appId: 'app', clientId: 'client' }),
     });
 
-    expect(response.headers.get('access-control-allow-origin')).toBe('https://dev.evergraytech.com');
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      'https://dev.evergraytech.com',
+    );
   });
 
   it('omits access-control-allow-origin for disallowed origins', async () => {
@@ -649,7 +688,9 @@ describe('integration gateway api', () => {
     });
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('access-control-allow-origin')).toBe('https://dev.evergraytech.com');
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      'https://dev.evergraytech.com',
+    );
     expect(called).toBe(false);
   });
 
@@ -666,11 +707,14 @@ describe('integration gateway api', () => {
       method: 'POST',
       url: 'https://example.test/ai',
       headers: new Headers({ origin: 'https://app.evergraytech.com' }),
-      text: async () => JSON.stringify({ provider: 'openai', model: 'gpt-4o-mini', input: 'hello' }),
+      text: async () =>
+        JSON.stringify({ provider: 'openai', model: 'gpt-4o-mini', input: 'hello' }),
     });
 
     expect(response.status).toBe(400);
-    expect(response.headers.get('access-control-allow-origin')).toBe('https://app.evergraytech.com');
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      'https://app.evergraytech.com',
+    );
     expect(response.headers.get('access-control-allow-methods')).toBe('POST, OPTIONS');
     expect(response.headers.get('access-control-allow-headers')).toBe(
       'content-type, authorization, x-eg-ai-provider-credential',
@@ -1353,8 +1397,7 @@ describe('integration gateway api', () => {
       method: 'POST',
       url: 'https://example.test/ai',
       headers: new Headers({ authorization: `Bearer ${authBody.token}` }),
-      text: async () =>
-        JSON.stringify({ input: 'hello', stream: true }),
+      text: async () => JSON.stringify({ input: 'hello', stream: true }),
     });
 
     expect(streamResponse.status).toBe(200);
@@ -1605,7 +1648,10 @@ describe('integration gateway api', () => {
     const wildcardMissResponse = await handler({
       method: 'POST',
       url: 'https://example.test/auth',
-      headers: new Headers({ origin: 'http://dev.evergraytech.com', 'content-type': 'application/json' }),
+      headers: new Headers({
+        origin: 'http://dev.evergraytech.com',
+        'content-type': 'application/json',
+      }),
       text: async () => JSON.stringify({ appId: 'app', clientId: 'client' }),
     });
 

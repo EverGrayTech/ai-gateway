@@ -6,7 +6,7 @@ import {
   type AuthSuccessResponse,
   normalizeAuthRequest,
 } from '../contracts/api.js';
-import type { GatewayConfig } from '../contracts/config.js';
+import type { GatewayConfig, ProviderCredentialSet } from '../contracts/config.js';
 import type { RequestContext } from '../contracts/context.js';
 import type {
   GatewayHandlerResult,
@@ -14,6 +14,7 @@ import type {
   GatewayHttpResponse,
   GatewayStreamChunk,
 } from '../contracts/http.js';
+import type { ProviderExecutionIntent } from '../contracts/policy.js';
 import { authenticationError, rateLimitError, validationError } from '../errors/factories.js';
 import { normalizeErrorResponse } from '../errors/normalize.js';
 import type { Logger } from '../observability/logger.js';
@@ -50,13 +51,17 @@ const jsonResponse = (status: number, body: unknown): GatewayHttpResponse => ({
 
 const parseJsonBody = <T>(request: GatewayHttpRequest): T => {
   if (!request.body) {
-    throw validationError('Request body is required.', 'request-invalid', { reason: 'missing_body' });
+    throw validationError('Request body is required.', 'request-invalid', {
+      reason: 'missing_body',
+    });
   }
 
   try {
     return JSON.parse(request.body) as T;
   } catch (error) {
-    throw validationError('Request body must be valid JSON.', 'request-invalid', { reason: 'invalid_json' });
+    throw validationError('Request body must be valid JSON.', 'request-invalid', {
+      reason: 'invalid_json',
+    });
   }
 };
 
@@ -175,9 +180,7 @@ export class GatewayService {
               ? 'auth-missing-client-id'
               : 'auth-invalid-client-id';
         const message =
-          reason === 'required'
-            ? `${fieldName} is required.`
-            : `${fieldName} is invalid.`;
+          reason === 'required' ? `${fieldName} is required.` : `${fieldName} is invalid.`;
 
         throw validationError(message, code, { field: fieldName, reason });
       }
@@ -227,7 +230,9 @@ export class GatewayService {
       ([name]) => name.toLowerCase() === AI_PROVIDER_CREDENTIAL_HEADER,
     )?.[1];
     const authorization = Array.isArray(authHeader) ? authHeader[0] : authHeader;
-    const providerCredential = Array.isArray(credentialHeader) ? credentialHeader[0] : credentialHeader;
+    const providerCredential = Array.isArray(credentialHeader)
+      ? credentialHeader[0]
+      : credentialHeader;
 
     const body = parseJsonBody<
       AuthRequestBody & {
@@ -243,8 +248,8 @@ export class GatewayService {
 
     const policy = createGatewayPolicy(this.#dependencies.config);
     let context: RequestContext;
-    let executionIntent;
-    let credentialsOverride;
+    let executionIntent: ProviderExecutionIntent;
+    let credentialsOverride: ProviderCredentialSet | undefined;
 
     if (requestShape.kind === 'hosted-default') {
       if (!authorization?.startsWith('Bearer ')) {

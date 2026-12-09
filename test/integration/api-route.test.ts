@@ -8,7 +8,8 @@ vi.mock('../../src/serverless/adapter.js', () => ({
   createServerlessHandler: () => handlerMock,
 }));
 
-type MockIncomingMessage = IncomingMessage & AsyncIterable<Uint8Array | string> & { rawBody?: unknown };
+type MockIncomingMessage = IncomingMessage &
+  AsyncIterable<Uint8Array | string> & { rawBody?: unknown };
 
 const loadRouteModule = async () => import('../../api/[...route]');
 
@@ -30,9 +31,15 @@ const createNodeRequest = ({
   request.url = url;
   request.headers = headers;
   request.rawBody = rawBody;
-  request[Symbol.asyncIterator] = async function* (): AsyncGenerator<Uint8Array | string, undefined, void> {
+  request[Symbol.asyncIterator] = async function* (): AsyncGenerator<
+    Uint8Array | string,
+    undefined,
+    void
+  > {
     for (const chunk of chunks) {
-      yield typeof chunk === 'string' || chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+      yield typeof chunk === 'string' || chunk instanceof Uint8Array
+        ? chunk
+        : new Uint8Array(chunk);
     }
 
     return undefined;
@@ -76,7 +83,10 @@ describe('api/[...route]', () => {
 
   it('normalizes fetch requests by trimming the /api prefix and preserving body + headers', async () => {
     handlerMock.mockResolvedValue(
-      new Response('ok', { status: 201, headers: { 'x-test': 'yes', 'content-type': 'text/plain' } }),
+      new Response('ok', {
+        status: 201,
+        headers: { 'x-test': 'yes', 'content-type': 'text/plain' },
+      }),
     );
 
     const { default: handleRequest } = await loadRouteModule();
@@ -174,11 +184,7 @@ describe('api/[...route]', () => {
     const forwardedBodies = await Promise.all(
       handlerMock.mock.calls.map(async ([request]) => (request as Request).text()),
     );
-    expect(forwardedBodies).toEqual([
-      '{"kind":"string"}',
-      '{"kind":"bytes"}',
-      '{"kind":"buffer"}',
-    ]);
+    expect(forwardedBodies).toEqual(['{"kind":"string"}', '{"kind":"bytes"}', '{"kind":"buffer"}']);
   });
 
   it('handles node Buffer rawBody, undefined headers, and HEAD requests without a body', async () => {
@@ -251,11 +257,17 @@ describe('api/[...route]', () => {
     await handleRequest(request, response);
 
     expect(response.statusCode).toBe(500);
-    expect(response.setHeader).toHaveBeenCalledWith('content-type', 'application/json; charset=utf-8');
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'content-type',
+      'application/json; charset=utf-8',
+    );
     expect(response.end).toHaveBeenCalledTimes(1);
     expect(JSON.parse(response.body ?? '{}')).toMatchObject({
       detail: 'node gateway failure',
-      diagnostics: expect.objectContaining({ stage: 'gateway-handler', bodySource: 'node.rawBody:string' }),
+      diagnostics: expect.objectContaining({
+        stage: 'gateway-handler',
+        bodySource: 'node.rawBody:string',
+      }),
     });
   });
 });

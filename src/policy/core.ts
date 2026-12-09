@@ -2,11 +2,11 @@ import type { GatewayTokenClaims } from '../auth/token.js';
 import type { AiRequestBody } from '../contracts/api.js';
 import type { GatewayConfig } from '../contracts/config.js';
 import type {
-  ResolvedAiRequestShape,
   EffectiveGatewayPolicy,
   GatewayPolicy,
   NormalizedAiRequest,
   ProviderExecutionIntent,
+  ResolvedAiRequestShape,
 } from '../contracts/policy.js';
 import { policyError, validationError } from '../errors/factories.js';
 import {
@@ -105,44 +105,68 @@ export const resolveAiRequestShape = (
   };
 
   if (hasProvider && !hasModel && !hasCredential) {
-    throw validationError('provider requires model and provider credential.', 'request-invalid-shape', {
-      reason: 'provider_requires_model_and_credential',
-      ...details,
-    });
+    throw validationError(
+      'provider requires model and provider credential.',
+      'request-invalid-shape',
+      {
+        reason: 'provider_requires_model_and_credential',
+        ...details,
+      },
+    );
   }
 
   if (!hasProvider && hasModel && !hasCredential) {
-    throw validationError('model requires provider and provider credential.', 'request-invalid-shape', {
-      reason: 'model_requires_provider_and_credential',
-      ...details,
-    });
+    throw validationError(
+      'model requires provider and provider credential.',
+      'request-invalid-shape',
+      {
+        reason: 'model_requires_provider_and_credential',
+        ...details,
+      },
+    );
   }
 
   if (!hasProvider && !hasModel && hasCredential) {
-    throw validationError('provider credential requires provider and model.', 'request-invalid-shape', {
-      reason: 'credential_requires_provider_and_model',
-      ...details,
-    });
+    throw validationError(
+      'provider credential requires provider and model.',
+      'request-invalid-shape',
+      {
+        reason: 'credential_requires_provider_and_model',
+        ...details,
+      },
+    );
   }
 
   if (hasProvider && hasModel && !hasCredential) {
-    throw validationError('provider and model require provider credential.', 'request-invalid-shape', {
-      reason: 'provider_model_require_credential',
-      ...details,
-    });
+    throw validationError(
+      'provider and model require provider credential.',
+      'request-invalid-shape',
+      {
+        reason: 'provider_model_require_credential',
+        ...details,
+      },
+    );
   }
 
   if (hasProvider && !hasModel && hasCredential) {
-    throw validationError('provider and provider credential require model.', 'request-invalid-shape', {
-      reason: 'provider_credential_require_model',
-      ...details,
-    });
+    throw validationError(
+      'provider and provider credential require model.',
+      'request-invalid-shape',
+      {
+        reason: 'provider_credential_require_model',
+        ...details,
+      },
+    );
   }
 
-  throw validationError('model and provider credential require provider.', 'request-invalid-shape', {
-    reason: 'model_credential_require_provider',
-    ...details,
-  });
+  throw validationError(
+    'model and provider credential require provider.',
+    'request-invalid-shape',
+    {
+      reason: 'model_credential_require_provider',
+      ...details,
+    },
+  );
 };
 
 export const evaluateByokExecutionIntent = (
@@ -150,7 +174,9 @@ export const evaluateByokExecutionIntent = (
   effectivePolicy: EffectiveGatewayPolicy,
 ): ProviderExecutionIntent => {
   if (request.kind !== 'explicit-byok') {
-    throw validationError('BYOK execution requires explicit provider, model, and provider credential.');
+    throw validationError(
+      'BYOK execution requires explicit provider, model, and provider credential.',
+    );
   }
 
   if (!isSupportedProvider(request.provider)) {

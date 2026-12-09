@@ -114,7 +114,8 @@ export const loadGatewayConfig = (input: GatewayEnvInput = process.env): Gateway
   const configuredRateLimiter = input.AI_GATEWAY_RATE_LIMITER?.trim() || undefined;
   const upstashUrl = input.UPSTASH_REDIS_REST_URL?.trim() || undefined;
   const upstashToken = input.UPSTASH_REDIS_REST_TOKEN?.trim() || undefined;
-  const inferredRateLimiter = configuredRateLimiter ?? (upstashUrl && upstashToken ? 'upstash' : undefined);
+  const inferredRateLimiter =
+    configuredRateLimiter ?? (upstashUrl && upstashToken ? 'upstash' : undefined);
   const inferredRateLimiterUrl =
     input.AI_GATEWAY_RATE_LIMITER_URL?.trim() || upstashUrl || undefined;
   const inferredRateLimiterToken = upstashToken;

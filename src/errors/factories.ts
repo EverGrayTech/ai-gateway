@@ -1,6 +1,10 @@
 import { GatewayError, type GatewayErrorDetails } from './gateway-error.js';
 
-export const validationError = (message: string, code = 'request-invalid', details?: GatewayErrorDetails) =>
+export const validationError = (
+  message: string,
+  code = 'request-invalid',
+  details?: GatewayErrorDetails,
+) =>
   new GatewayError({
     code,
     category: 'validation',
@@ -24,7 +28,11 @@ export const authenticationError = (
     details,
   });
 
-export const policyError = (message: string, code = 'policy-rejected', details?: GatewayErrorDetails) =>
+export const policyError = (
+  message: string,
+  code = 'policy-rejected',
+  details?: GatewayErrorDetails,
+) =>
   new GatewayError({
     code,
     category: 'policy',
@@ -34,7 +42,11 @@ export const policyError = (message: string, code = 'policy-rejected', details?:
     details,
   });
 
-export const rateLimitError = (message: string, code = 'rate-limited', details?: GatewayErrorDetails) =>
+export const rateLimitError = (
+  message: string,
+  code = 'rate-limited',
+  details?: GatewayErrorDetails,
+) =>
   new GatewayError({
     code,
     category: 'rate-limit',
@@ -60,7 +72,11 @@ export const upstreamError = (
     cause,
   });
 
-export const internalError = (message = 'Internal server error', cause?: unknown, details?: GatewayErrorDetails) =>
+export const internalError = (
+  message = 'Internal server error',
+  cause?: unknown,
+  details?: GatewayErrorDetails,
+) =>
   new GatewayError({
     code: 'internal-error',
     category: 'internal',

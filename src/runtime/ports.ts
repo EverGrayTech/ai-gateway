@@ -1,6 +1,6 @@
+import type { ProviderCredentialSet } from '../contracts/config.js';
 import type { RequestContext } from '../contracts/context.js';
 import type { GatewayHttpRequest } from '../contracts/http.js';
-import type { ProviderCredentialSet } from '../contracts/config.js';
 
 export interface RateLimitDescriptor {
   key: string;

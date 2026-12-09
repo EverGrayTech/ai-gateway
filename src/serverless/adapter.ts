@@ -56,8 +56,9 @@ const toHeaderAccessor = (headers: Headers | NodeLikeHeaders): HeaderAccessor =>
   };
 };
 
-const isFetchLikeRequest = (request: FetchLikeRequest | NodeLikeRequest): request is FetchLikeRequest =>
-  typeof (request as FetchLikeRequest).text === 'function';
+const isFetchLikeRequest = (
+  request: FetchLikeRequest | NodeLikeRequest,
+): request is FetchLikeRequest => typeof (request as FetchLikeRequest).text === 'function';
 
 const headersToObject = (headers: HeaderAccessor): Record<string, string> => {
   const result: Record<string, string> = {};
@@ -105,7 +106,11 @@ const isAllowedOrigin = (origin: string, allowedOrigins: readonly string[]): boo
   });
 };
 
-const applyCorsHeaders = (headers: Headers, origin: string | null, allowedOrigins: readonly string[]): void => {
+const applyCorsHeaders = (
+  headers: Headers,
+  origin: string | null,
+  allowedOrigins: readonly string[],
+): void => {
   headers.set('access-control-allow-methods', ACCESS_CONTROL_ALLOW_METHODS);
   headers.set('access-control-allow-headers', ACCESS_CONTROL_ALLOW_HEADERS);
   headers.set('vary', 'Origin');
@@ -192,7 +197,10 @@ export const toFetchResponse = (
     }
 
     if (!headers.has('content-length')) {
-      headers.set('content-length', new TextEncoder().encode(result.response.body).byteLength.toString());
+      headers.set(
+        'content-length',
+        new TextEncoder().encode(result.response.body).byteLength.toString(),
+      );
     }
 
     applyCorsHeaders(headers, origin, allowedOrigins);

@@ -2,6 +2,7 @@ import { HmacTokenSigner } from '../auth/token.js';
 import { loadGatewayConfig } from '../config/env.js';
 import type { GatewayConfig } from '../contracts/config.js';
 import type { RequestContext } from '../contracts/context.js';
+import { validationError } from '../errors/factories.js';
 import type { Logger } from '../observability/logger.js';
 import { createLogger } from '../observability/logger.js';
 import { AnthropicProviderExecutor } from '../providers/anthropic.js';
@@ -16,7 +17,6 @@ import {
   StubProviderExecutor,
   UpstashRateLimiterStore,
 } from '../runtime/adapters.js';
-import { validationError } from '../errors/factories.js';
 import type { ProviderExecutorPort, RateLimiterPort, TelemetryPort } from '../runtime/ports.js';
 import { GatewayService } from '../runtime/service.js';
 

@@ -1,2 +1,3 @@
-# Set the default behavior, overiding core.autocrlf.
-* text=auto
+# Normalize text files to LF in the repository and in every working copy,
+# overriding core.autocrlf, so Biome's LF formatting passes on Windows too.
+* text=auto eol=lf

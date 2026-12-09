@@ -230,14 +230,17 @@ export class OpenRouterProviderExecutor implements ProviderExecutorPort {
       );
     }
 
-    const response = await this.#fetchFn(`${resolveBaseUrl(resolvedCredentials)}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${apiKey}`,
+    const response = await this.#fetchFn(
+      `${resolveBaseUrl(resolvedCredentials)}/chat/completions`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(createRequestBody(input)),
       },
-      body: JSON.stringify(createRequestBody(input)),
-    });
+    );
 
     if (!response.ok) {
       throw toUpstreamFailure(response.status, await readJsonSafely<OpenRouterErrorBody>(response));
