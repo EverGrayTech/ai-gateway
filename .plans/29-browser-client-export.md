@@ -52,9 +52,9 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 ## Implementation Phases
 
 ### 1. Package entry point
-- [ ] Add a browser-safe `client` entry point to the package exports and build.
-- [ ] Ensure the client imports only shared contract types and browser-available APIs.
-- [ ] Verify that importing the client doesn't pull server modules into a bundle.
+- [x] Add a browser-safe `client` entry point to the package exports and build.
+- [x] Ensure the client imports only shared contract types and browser-available APIs.
+- [x] Verify that importing the client doesn't pull server modules into a bundle.
 
 ### 2. Identity and auth
 - [ ] Implement persistent `clientId` handling with an injectable storage adapter.
