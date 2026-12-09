@@ -164,7 +164,12 @@ const eventStreamFromChunks = (
         return;
       }
 
-      const payload = `${next.value.event ? `event: ${next.value.event}\n` : ''}data: ${next.value.data}\n\n`;
+      // One `data:` line per line of the chunk, so newlines in model output survive SSE framing.
+      const dataLines = next.value.data
+        .split(/\r\n|\r|\n/)
+        .map((line) => `data: ${line}`)
+        .join('\n');
+      const payload = `${next.value.event ? `event: ${next.value.event}\n` : ''}${dataLines}\n\n`;
       controller.enqueue(encoder.encode(payload));
     },
     async cancel() {

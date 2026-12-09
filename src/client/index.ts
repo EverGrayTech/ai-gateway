@@ -23,3 +23,4 @@ export {
   type AiGatewayNetworkErrorReason,
 } from './errors.js';
 export { createMemoryStorage, DEFAULT_CLIENT_ID_STORAGE_KEY } from './identity.js';
+export { type AiGatewayClient, type AiGatewayStream, createAiGatewayClient } from './client.js';

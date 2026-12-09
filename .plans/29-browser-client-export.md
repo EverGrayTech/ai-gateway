@@ -61,9 +61,9 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 - [x] Implement token caching, early refresh, shared in-flight requests, and the single forced refresh on `token-invalid`.
 
 ### 3. Execution
-- [ ] Implement hosted and BYOK request formation from an explicit intent.
-- [ ] Implement non-streaming execution.
-- [ ] Implement streaming execution with cancellation.
+- [x] Implement hosted and BYOK request formation from an explicit intent.
+- [x] Implement non-streaming execution.
+- [x] Implement streaming execution with cancellation.
 
 ### 4. Errors
 - [ ] Implement the typed client error and the mapping from gateway error responses.
