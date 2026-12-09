@@ -24,3 +24,12 @@ export {
 } from './errors.js';
 export { createMemoryStorage, DEFAULT_CLIENT_ID_STORAGE_KEY } from './identity.js';
 export { type AiGatewayClient, type AiGatewayStream, createAiGatewayClient } from './client.js';
+export {
+  type AiConfigAuthRequest,
+  type AiConfigAuthResult,
+  type AiConfigHostedGateway,
+  type AiConfigHostedGatewayOptions,
+  type AiConfigInvokeRequest,
+  type AiConfigInvokeResult,
+  createAiConfigHostedGateway,
+} from './ai-config.js';

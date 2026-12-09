@@ -27,15 +27,15 @@ ai-config's manager runs its own request flow. It asks the app for a hosted gate
 ## Implementation Steps
 
 ### 1. Connector
-- [ ] Add a connector factory to the client entry point that takes the gateway base URL and optional storage, storage key, and fetch.
-- [ ] Implement `authenticate` against `/auth`, returning the token and its issue and expiry times.
-- [ ] Implement `invoke` with the request-shape translation above, response validation, and redaction of the token and credential from errors.
-- [ ] Provide a token-refresh check that returns true only for `token-invalid` gateway errors.
-- [ ] Expose the persistent `clientId`.
+- [x] Add a connector factory to the client entry point that takes the gateway base URL and optional storage, storage key, and fetch.
+- [x] Implement `authenticate` against `/auth`, returning the token and its issue and expiry times.
+- [x] Implement `invoke` with the request-shape translation above, response validation, and redaction of the token and credential from errors.
+- [x] Provide a token-refresh check that returns true only for `token-invalid` gateway errors.
+- [x] Expose the persistent `clientId`.
 
 ### 2. Tests
-- [ ] Test the hosted and BYOK request shapes, the provider-without-credential rejection, response parsing, gateway and network errors, the refresh check, and `clientId` persistence.
-- [ ] Keep the client entry-point boundary test passing.
+- [x] Test the hosted and BYOK request shapes, the provider-without-credential rejection, response parsing, gateway and network errors, the refresh check, and `clientId` persistence.
+- [x] Keep the client entry-point boundary test passing.
 
 ### 3. Docs and release
 - [ ] Document the connector in the README and in the consumption guide's ai-config section.

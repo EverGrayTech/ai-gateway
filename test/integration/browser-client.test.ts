@@ -3,6 +3,7 @@ import {
   type AiGatewayDebugEvent,
   AiGatewayError,
   AiGatewayNetworkError,
+  createAiConfigHostedGateway,
   createAiGatewayClient,
 } from '../../src/client/index.js';
 import {
@@ -301,5 +302,38 @@ describe('integration: browser client against the gateway runtime', () => {
     expect(tokens).toHaveLength(1);
     expect(surfaces).not.toContain(BYOK_CREDENTIAL);
     expect(surfaces).not.toContain(tokens[0]);
+  });
+
+  it('runs ai-config connector requests in shapes the gateway accepts', async () => {
+    const { calls, handler } = createGateway();
+    const connector = createAiConfigHostedGateway({
+      baseUrl: 'https://gateway.test',
+      fetch: createBrowserLikeFetch(handler),
+      storage: createMemoryStore(),
+    });
+
+    // ai-config authenticates first in both modes, then invokes with the token.
+    const { token } = await connector.gateway.authenticate({
+      appId: 'plot-your-path',
+      clientId: connector.clientId,
+    });
+    const hosted = await connector.gateway.invoke({ token, input: 'hello' });
+    const byok = await connector.gateway.invoke({
+      token,
+      provider: 'anthropic',
+      model: 'claude-sonnet-5-5',
+      credential: BYOK_CREDENTIAL,
+      input: 'hello',
+    });
+
+    expect(hosted.provider).toBe('openrouter');
+    expect(byok).toMatchObject({ provider: 'anthropic', model: 'claude-sonnet-5-5' });
+    expect(calls[0].credentialsOverride).toBeUndefined();
+    expect(calls[1].credentialsOverride).toEqual({ apiKey: BYOK_CREDENTIAL });
+
+    const rejected = await connector.gateway
+      .invoke({ token: 'not-a-real-token', input: 'hello' })
+      .catch((caught: unknown) => caught);
+    expect(connector.shouldRefreshToken(rejected)).toBe(true);
   });
 });

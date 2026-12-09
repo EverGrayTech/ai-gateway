@@ -67,7 +67,7 @@ const readUsage = (value: unknown): AiUsage | undefined => {
   return usage;
 };
 
-const readGenerateResult = (value: unknown, status: number): AiGenerateResult => {
+export const readGenerateResult = (value: unknown, status: number): AiGenerateResult => {
   const body = value as Record<string, unknown> | null;
   if (
     typeof body?.provider !== 'string' ||
