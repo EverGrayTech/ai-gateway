@@ -343,37 +343,30 @@ Browsers only let the client read gateway responses when the page origin is list
 
 ### Pairing with `@evergraytech/ai-config`
 
-`@evergraytech/ai-config` owns mode, provider, model, and stored credentials. The application converts that state into an intent per request:
+`@evergraytech/ai-config` owns mode, provider, model, and stored credentials, and its manager runs the request flow itself: it authenticates, invokes, and re-authenticates when a token is rejected. It needs a `hostedGateway` option that supplies those calls. `createAiConfigHostedGateway` builds that option from this client's request, error, and identity code:
 
 ```ts
-import type { AIConfigState } from '@evergraytech/ai-config';
-import type { AiExecutionIntent } from '@evergraytech/ai-gateway/client';
+import { createAIConfigManager } from '@evergraytech/ai-config';
+import { createAiConfigHostedGateway } from '@evergraytech/ai-gateway/client';
 
-const GATEWAY_PROVIDER_IDS: Record<string, string> = {
-  openai: 'openai',
-  anthropic: 'anthropic',
-  google: 'gemini',
-  openrouter: 'openrouter',
-};
-
-const toIntent = (state: AIConfigState): AiExecutionIntent => {
-  if (state.mode !== 'byok') {
-    return { mode: 'hosted' };
-  }
-
-  const provider = state.selectedProvider && GATEWAY_PROVIDER_IDS[state.selectedProvider];
-  const credential = state.selectedProvider
-    ? state.credentials[state.selectedProvider]?.apiKey
-    : undefined;
-  if (!provider || !state.selectedModel || !credential) {
-    throw new Error('BYOK mode needs a gateway-supported provider, a model, and a key.');
-  }
-
-  return { mode: 'byok', provider, model: state.selectedModel, credential };
-};
+// Create it in the browser: the clientId is read from (or written to) localStorage.
+const manager = createAIConfigManager({
+  appDefinition,
+  hostedGateway: createAiConfigHostedGateway({ baseUrl: 'https://ai-gateway.example.com' }),
+});
 ```
 
-ai-config's `default` mode maps to the hosted intent. ai-config names Gemini `google`, while the gateway names it `gemini`; ai-config's `custom` and `hosted` provider ids have no gateway BYOK equivalent.
+How the connector behaves:
+
+- **Request shapes.** A request with a provider credential becomes a BYOK request (provider, model, and the credential header, with no bearer token). A request without one becomes a hosted request (bearer token only, so the gateway picks the model). A provider or model without a credential is rejected before any network call, because only BYOK requests may choose them.
+- **Tokens.** The connector does not cache tokens; ai-config decides when to call `/auth`. `shouldRefreshToken` returns true only for `token-invalid` gateway errors, so ai-config re-authenticates exactly when the gateway rejected the token.
+- **Output.** Requests are never streamed, because ai-config's hosted contract expects complete output. Use `createAiGatewayClient` when you need streaming.
+- **Errors.** Failures reject with `AiGatewayError` or `AiGatewayNetworkError`. Their `status`, `code`, `category`, `retryable`, and `details` fields are what ai-config reads to classify a failure, and the request's token and credential are scrubbed from them.
+- **Identity.** The `clientId` uses the same storage key as `createAiGatewayClient`, so both share one identity in the same browser.
+
+Provider names match: current ai-config names Gemini `gemini`, as the gateway does. ai-config's `custom` provider has no gateway BYOK equivalent.
+
+To call the gateway without ai-config, build an execution intent yourself and use `createAiGatewayClient`.
 
 ### Credential handling
 

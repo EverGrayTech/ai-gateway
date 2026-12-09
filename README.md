@@ -48,7 +48,7 @@ for await (const delta of stream) {
 }
 ```
 
-Gateway rejections reject with `AiGatewayError` (stable `code`, `status`, `retryAfterSeconds` for rate limits); unreachable gateways and CORS rejections reject with `AiGatewayNetworkError`. The page origin must be listed in the gateway's `AI_GATEWAY_ALLOWED_ORIGINS`. The client entry point imports no server code. See the [Consumption Guide](docs/consumption-guide.md#browser-client) for options, streaming, errors, and pairing with `@evergraytech/ai-config`.
+Gateway rejections reject with `AiGatewayError` (stable `code`, `status`, `retryAfterSeconds` for rate limits); unreachable gateways and CORS rejections reject with `AiGatewayNetworkError`. The page origin must be listed in the gateway's `AI_GATEWAY_ALLOWED_ORIGINS`. The client entry point imports no server code. Apps that use `@evergraytech/ai-config` pass `createAiConfigHostedGateway({ baseUrl })` as ai-config's `hostedGateway` option instead of writing gateway requests. See the [Consumption Guide](docs/consumption-guide.md#browser-client) for options, streaming, errors, and pairing with `@evergraytech/ai-config`.
 
 ## Documentation map
 

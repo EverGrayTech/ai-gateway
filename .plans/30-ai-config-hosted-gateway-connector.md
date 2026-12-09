@@ -38,13 +38,13 @@ ai-config's manager runs its own request flow. It asks the app for a hosted gate
 - [x] Keep the client entry-point boundary test passing.
 
 ### 3. Docs and release
-- [ ] Document the connector in the README and in the consumption guide's ai-config section.
-- [ ] Correct the consumption guide's provider-name note: current ai-config already names Gemini `gemini`.
-- [ ] Bump the minor version.
+- [x] Document the connector in the README and in the consumption guide's ai-config section.
+- [x] Correct the consumption guide's provider-name note: current ai-config already names Gemini `gemini`.
+- [x] Bump the minor version.
 
 ## Success Criteria
 
-- [ ] An app using ai-config can pass the connector as ai-config's hosted gateway option without writing any gateway request code.
-- [ ] Hosted and BYOK requests from ai-config reach the gateway in valid shapes, and invalid combinations fail before any network call.
-- [ ] Tokens and credentials never appear in errors.
-- [ ] Lint, type check, the full test suite, and the build pass.
+- [x] An app using ai-config can pass the connector as ai-config's hosted gateway option without writing any gateway request code.
+- [x] Hosted and BYOK requests from ai-config reach the gateway in valid shapes, and invalid combinations fail before any network call.
+- [x] Tokens and credentials never appear in errors.
+- [x] Lint, type check, the full test suite, and the build pass.

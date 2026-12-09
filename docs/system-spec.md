@@ -72,3 +72,4 @@ The package publishes a second entry point, `@evergraytech/ai-gateway/client`, t
 - it maps structured gateway errors to typed errors with stable codes and keeps transport failures, including CORS rejections, as a separate error type
 - it relies on the gateway's CORS allow-list: each consuming application origin must be listed in `AI_GATEWAY_ALLOWED_ORIGINS`
 - streaming uses `text/event-stream` framing with one `data:` line per line of output, so multi-line output is preserved
+- it also exports an `@evergraytech/ai-config` connector that supplies ai-config's hosted gateway calls; ai-config keeps ownership of the token lifecycle, and the package takes no dependency on ai-config
