@@ -71,9 +71,9 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 - [x] Add redaction safeguards for credentials and tokens.
 
 ### 5. Tests
-- [ ] Unit tests with an injected `fetch` covering token lifecycle, both request formats, rejection of mixed intents, streaming parsing, cancellation, and error mapping.
-- [ ] Integration tests running the client against the in-process gateway runtime.
-- [ ] Tests confirming credentials never appear in errors or debug output.
+- [x] Unit tests with an injected `fetch` covering token lifecycle, both request formats, rejection of mixed intents, streaming parsing, cancellation, and error mapping.
+- [x] Integration tests running the client against the in-process gateway runtime.
+- [x] Tests confirming credentials never appear in errors or debug output.
 
 ### 6. Documentation and release
 - [ ] Add a client section to `docs/consumption-guide.md`, including how to pair it with ai-config mode state and the allowed-origins requirement.
