@@ -21,6 +21,35 @@ The gateway is the execution and enforcement layer behind EverGray Tech AI-enabl
 pnpm add @evergraytech/ai-gateway
 ```
 
+## Browser client
+
+Browser applications call the gateway through the browser-safe client entry point instead of hand-building `/auth` and `/ai` requests:
+
+```ts
+import {
+  AiGatewayError,
+  AiGatewayNetworkError,
+  createAiGatewayClient,
+} from '@evergraytech/ai-gateway/client';
+
+const gateway = createAiGatewayClient({ baseUrl: 'https://ai-gateway.example.com', appId: 'my-app' });
+
+// Hosted: the client handles clientId, /auth tokens, refresh, and the bearer header.
+const { output } = await gateway.generate({ intent: { mode: 'hosted' }, input: 'Hello' });
+
+// BYOK: the credential is sent only in X-EG-AI-Provider-Credential and never stored.
+const stream = await gateway.stream({
+  intent: { mode: 'byok', provider: 'openai', model: 'gpt-4o-mini', credential: userKey },
+  input: 'Hello',
+  signal: abortController.signal,
+});
+for await (const delta of stream) {
+  render(delta);
+}
+```
+
+Gateway rejections reject with `AiGatewayError` (stable `code`, `status`, `retryAfterSeconds` for rate limits); unreachable gateways and CORS rejections reject with `AiGatewayNetworkError`. The page origin must be listed in the gateway's `AI_GATEWAY_ALLOWED_ORIGINS`. The client entry point imports no server code. See the [Consumption Guide](docs/consumption-guide.md#browser-client) for options, streaming, errors, and pairing with `@evergraytech/ai-config`.
+
 ## Documentation map
 
 - [Consumption Guide](docs/consumption-guide.md) — downstream integration expectations and gateway contract

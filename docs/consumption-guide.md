@@ -257,3 +257,127 @@ BYOK responsibilities:
 - client applications supply `provider`, `model`, and `X-EG-AI-Provider-Credential` to the gateway
 - the gateway forwards the raw provider credential per request only and does not persist it
 - the gateway executes the request against the selected supported provider through the same `/ai` surface
+
+## Browser client
+
+The package ships a browser-safe client as a separate entry point, `@evergraytech/ai-gateway/client`. It wraps the `/auth` and `/ai` contract described above so applications do not handle tokens, request shapes, or error parsing themselves.
+
+The client entry point imports only the shared API contract and browser APIs (`fetch`, `ReadableStream`, `TextDecoder`, `AbortSignal`, `crypto`, and optionally `localStorage`). It does not import the package root, so server modules never enter a browser bundle that uses it. It runs in static-export deployments such as GitHub Pages.
+
+### Creating a client
+
+```ts
+import { createAiGatewayClient } from '@evergraytech/ai-gateway/client';
+
+const gateway = createAiGatewayClient({
+  baseUrl: 'https://ai-gateway.example.com',
+  appId: 'my-app',
+});
+```
+
+Options:
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `baseUrl` | required | Absolute gateway URL; `/auth` and `/ai` are appended |
+| `appId` | required | Consuming application identifier sent to `/auth` |
+| `storage` | `localStorage`, or memory when unavailable | Persists the anonymous `clientId` (`getItem`/`setItem`) |
+| `storageKey` | `evergray:ai-gateway:client-id` | Storage key for the `clientId` |
+| `fetch` | global `fetch` | Injectable transport for tests and non-browser hosts |
+| `tokenRefreshMarginMs` | `30000` | Refresh hosted tokens this long before expiry, capped at half the token lifetime |
+| `onDebug` | none | Receives redacted debug events |
+
+### Execution intents
+
+Every call takes an explicit intent, and the client builds exactly one of the two valid `/ai` request shapes from it:
+
+- `{ mode: 'hosted' }` sends a bearer token and omits `provider`, `model`, and the credential header
+- `{ mode: 'byok', provider, model, credential }` sends `provider` and `model` in the body and the credential only in `X-EG-AI-Provider-Credential`, with no bearer token
+
+Mixed or partial intents throw a `TypeError` before any network request.
+
+```ts
+const result = await gateway.generate({ intent: { mode: 'hosted' }, input: 'Summarize this.' });
+result.output; // plus provider, model, and usage when reported
+
+const controller = new AbortController();
+const stream = await gateway.stream({
+  intent: { mode: 'byok', provider: 'openai', model: 'gpt-4o-mini', credential: userKey },
+  input: 'Write a haiku.',
+  maxOutputTokens: 200,
+  signal: controller.signal,
+});
+for await (const delta of stream) {
+  render(delta);
+}
+stream.usage; // set after iteration when the gateway reports usage
+```
+
+`stream()` resolves once the gateway accepts the request, so gateway rejections reject the `stream()` call itself. Aborting the signal, or leaving the `for await` loop early, cancels the underlying response. An aborted call rejects with the signal's reason (an `AbortError` by default).
+
+### Identity and tokens
+
+- the client generates a random `clientId` on first use and persists it through `storage`; `getClientId()` returns it
+- hosted tokens are cached in memory only, refreshed shortly before expiry, and requested once for concurrent callers
+- a hosted call rejected with `token-invalid` is retried once after a forced refresh; `invalidateToken()` drops the cached token manually
+- BYOK calls never call `/auth`
+
+### Errors
+
+Gateway rejections reject with `AiGatewayError`:
+
+- `code`: one of `request-invalid`, `policy-rejected`, `token-invalid`, `rate-limited`, `upstream-provider-failed`, `internal-error`
+- `gatewayCode`: the exact gateway code, which may be more specific (for example `request-invalid-shape`)
+- `category`, `status`, `retryable`, `requestId`, `details`
+- `retryAfterSeconds`: present for rate limits when the gateway reports it
+
+Failures without a gateway response reject with `AiGatewayNetworkError` and a `reason`:
+
+- `network`: no readable response; in browsers this includes CORS rejections, which look the same as offline or DNS failures
+- `unexpected-response`: a response that is not a gateway response, such as a platform error page or malformed body
+- `stream-interrupted`: a stream that broke off before completing
+
+### Allowed origins
+
+Browsers only let the client read gateway responses when the page origin is listed in the gateway's `AI_GATEWAY_ALLOWED_ORIGINS`. An unlisted origin surfaces as `AiGatewayNetworkError` with reason `network`, and its message names the allowed-origins setting. Every deployed and local development origin of a consuming application must be listed, for example `https://app.example.com,http://localhost:3000`.
+
+### Pairing with `@evergraytech/ai-config`
+
+`@evergraytech/ai-config` owns mode, provider, model, and stored credentials. The application converts that state into an intent per request:
+
+```ts
+import type { AIConfigState } from '@evergraytech/ai-config';
+import type { AiExecutionIntent } from '@evergraytech/ai-gateway/client';
+
+const GATEWAY_PROVIDER_IDS: Record<string, string> = {
+  openai: 'openai',
+  anthropic: 'anthropic',
+  google: 'gemini',
+  openrouter: 'openrouter',
+};
+
+const toIntent = (state: AIConfigState): AiExecutionIntent => {
+  if (state.mode !== 'byok') {
+    return { mode: 'hosted' };
+  }
+
+  const provider = state.selectedProvider && GATEWAY_PROVIDER_IDS[state.selectedProvider];
+  const credential = state.selectedProvider
+    ? state.credentials[state.selectedProvider]?.apiKey
+    : undefined;
+  if (!provider || !state.selectedModel || !credential) {
+    throw new Error('BYOK mode needs a gateway-supported provider, a model, and a key.');
+  }
+
+  return { mode: 'byok', provider, model: state.selectedModel, credential };
+};
+```
+
+ai-config's `default` mode maps to the hosted intent. ai-config names Gemini `google`, while the gateway names it `gemini`; ai-config's `custom` and `hosted` provider ids have no gateway BYOK equivalent.
+
+### Credential handling
+
+- BYOK credentials are taken per call, sent only in `X-EG-AI-Provider-Credential`, and never stored by the client
+- tokens live only in a private in-memory field
+- error messages and details are scrubbed of the request's token and credential, and debug events never contain tokens, credentials, or input
+- `JSON.stringify` of a client or error exposes no secrets

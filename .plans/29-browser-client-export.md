@@ -76,9 +76,10 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 - [x] Tests confirming credentials never appear in errors or debug output.
 
 ### 6. Documentation and release
-- [ ] Add a client section to `docs/consumption-guide.md`, including how to pair it with ai-config mode state and the allowed-origins requirement.
-- [ ] Update `docs/system-spec.md` to describe the client entry point and its browser-only constraints.
-- [ ] Bump the minor version and publish.
+- [x] Add a client section to `docs/consumption-guide.md`, including how to pair it with ai-config mode state and the allowed-origins requirement.
+- [x] Update `docs/system-spec.md` to describe the client entry point and its browser-only constraints.
+- [x] Bump the minor version.
+- [ ] Publish the package (left to the maintainer).
 
 ## Risks and Caveats
 
@@ -88,8 +89,8 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 
 ## Acceptance Criteria
 
-- [ ] A browser app can make hosted and BYOK calls through the client without handling tokens or request formats itself.
-- [ ] Importing the client pulls in no server-only code.
-- [ ] Gateway errors reach callers as typed errors with stable codes; network/CORS failures are distinguishable.
-- [ ] Credentials and tokens never appear in persisted state, logs, or errors.
-- [ ] `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass, and the docs describe the client.
+- [x] A browser app can make hosted and BYOK calls through the client without handling tokens or request formats itself.
+- [x] Importing the client pulls in no server-only code.
+- [x] Gateway errors reach callers as typed errors with stable codes; network/CORS failures are distinguishable.
+- [x] Credentials and tokens never appear in persisted state, logs, or errors.
+- [ ] `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass, and the docs describe the client. (`pnpm typecheck`, `pnpm test`, and `pnpm build` pass and the docs describe the client; `pnpm lint` still reports formatting and lint errors in files outside the client that predate this plan.)

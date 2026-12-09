@@ -60,3 +60,15 @@ The gateway supports two `/ai` request shapes:
 - collect request counts, error counts, approximate token usage when available, and rate-limit violations
 - keep observability focused on system operation rather than end-user dashboards
 - exclude raw secrets, provider credentials, and sensitive payload content from logs and metrics
+
+## Browser client entry point
+
+The package publishes a second entry point, `@evergraytech/ai-gateway/client`, that implements the client side of the `/auth` and `/ai` contract for browser applications.
+
+- it depends only on the shared API contract module and browser-available APIs, never on server modules, Node built-ins, or third-party packages; a boundary test enforces this
+- it is independent of the package root entry point, so browser bundles that import it contain no server code
+- it persists only the anonymous `clientId`; hosted tokens stay in memory and BYOK credentials are passed per call and never stored
+- it builds exactly one of the two valid `/ai` request shapes from an explicit hosted or BYOK intent
+- it maps structured gateway errors to typed errors with stable codes and keeps transport failures, including CORS rejections, as a separate error type
+- it relies on the gateway's CORS allow-list: each consuming application origin must be listed in `AI_GATEWAY_ALLOWED_ORIGINS`
+- streaming uses `text/event-stream` framing with one `data:` line per line of output, so multi-line output is preserved
