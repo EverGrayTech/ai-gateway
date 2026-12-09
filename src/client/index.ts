@@ -15,3 +15,11 @@ export type {
   ClientIdStorage,
   HostedExecutionIntent,
 } from './types.js';
+export {
+  AiGatewayError,
+  type AiGatewayErrorCategory,
+  type AiGatewayErrorCode,
+  AiGatewayNetworkError,
+  type AiGatewayNetworkErrorReason,
+} from './errors.js';
+export { createMemoryStorage, DEFAULT_CLIENT_ID_STORAGE_KEY } from './identity.js';

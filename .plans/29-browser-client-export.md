@@ -57,8 +57,8 @@ Plot Your Path is the first consumer. It pairs this client with `@evergraytech/a
 - [x] Verify that importing the client doesn't pull server modules into a bundle.
 
 ### 2. Identity and auth
-- [ ] Implement persistent `clientId` handling with an injectable storage adapter.
-- [ ] Implement token caching, early refresh, shared in-flight requests, and the single forced refresh on `token-invalid`.
+- [x] Implement persistent `clientId` handling with an injectable storage adapter.
+- [x] Implement token caching, early refresh, shared in-flight requests, and the single forced refresh on `token-invalid`.
 
 ### 3. Execution
 - [ ] Implement hosted and BYOK request formation from an explicit intent.
